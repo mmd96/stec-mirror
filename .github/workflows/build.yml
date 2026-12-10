@@ -2,7 +2,11 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -26,3 +30,14 @@ jobs:
         with:
           name: STEC-Mirror-APK
           path: app/build/outputs/apk/release/*.apk
+
+      - name: Publish APK to the apk branch
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/release/*.apk out/STEC-Mirror.apk
+          cd out
+          git init -q
+          git checkout -q -b apk
+          git add STEC-Mirror.apk
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -qm "APK from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk
