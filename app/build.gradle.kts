@@ -31,6 +31,8 @@ android {
         resources {
             excludes += setOf(
                 "META-INF/INDEX.LIST",
+                "META-INF/license/**",
+                "META-INF/maven/**",
                 "META-INF/io.netty.versions.properties",
                 "META-INF/DEPENDENCIES",
                 "META-INF/LICENSE*",
@@ -47,6 +49,15 @@ android {
         abortOnError = false
         checkReleaseBuilds = false
     }
+}
+
+configurations.all {
+    // Desktop-only native transports that netty-all pulls in; Android uses NIO.
+    listOf(
+        "netty-transport-native-epoll", "netty-transport-native-kqueue",
+        "netty-transport-native-io_uring", "netty-resolver-dns-native-macos",
+        "netty-codec-native-quic", "netty-tcnative-boringssl-static", "netty-tcnative-classes"
+    ).forEach { exclude(group = "io.netty", module = it) }
 }
 
 dependencies {
