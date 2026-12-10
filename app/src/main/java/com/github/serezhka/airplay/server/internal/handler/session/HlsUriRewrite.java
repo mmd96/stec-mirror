@@ -108,7 +108,7 @@ public final class HlsUriRewrite {
 
         StringBuilder out = new StringBuilder();
         for (String header : headers) {
-            if (header.isEmpty() && out.isEmpty()) {
+            if (header.isEmpty() && out.length() == 0) {
                 continue;
             }
             out.append(header).append('\n');
